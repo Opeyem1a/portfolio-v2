@@ -5,16 +5,14 @@ import Projects from '@/components/projects';
 
 function Home() {
     return (
-        <div className="flex min-h-screen flex-col px-6 pt-16 pb-6 max-sm:pt-12">
+        <div className="flex min-h-screen flex-col px-6 pt-16 max-sm:pt-12">
             <main className="mx-auto flex w-full max-w-155 flex-1 flex-col gap-14 max-sm:gap-12">
                 <Intro />
                 <Projects />
-                {/* Pushes the footer to the bottom, with generous space above */}
-                <div className="flex flex-1 flex-col gap-30 max-sm:gap-20">
-                    <Guestbook />
-                    <Footer />
-                </div>
+                <Guestbook />
             </main>
+            {/* Full-bleed: steps out of the page padding */}
+            <Footer className="-mx-6 mt-30 max-sm:mt-20" />
         </div>
     );
 }
