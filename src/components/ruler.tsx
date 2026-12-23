@@ -1,16 +1,16 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { t } from '@/lib/t';
 
 type Orientation = 'horizontal' | 'vertical';
 
 /** Tick lengths in px: every 10, every 50, every 100. */
 const TICKS = [
-    { every: 10, size: 3 },
-    { every: 50, size: 6 },
-    { every: 100, size: 10 },
+    { every: 10, size: 4 },
+    { every: 50, size: 7 },
+    { every: 100, size: 16 },
 ];
 
-/** Draws the ticks as stacked repeating gradients, hanging from the ruler's edge. */
+/** Draws the ticks as stacked repeating gradients, rising from the ruler's inner edge. */
 function tickStyle(orientation: Orientation): CSSProperties {
     const horizontal = orientation === 'horizontal';
     const direction = horizontal ? 'to right' : 'to bottom';
@@ -23,7 +23,7 @@ function tickStyle(orientation: Orientation): CSSProperties {
             horizontal ? `100% ${size}px` : `${size}px 100%`
         ).join(', '),
         backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'top left',
+        backgroundPosition: horizontal ? 'bottom left' : 'top right',
     };
 }
 
@@ -36,30 +36,24 @@ function Ruler({
     orientation = 'horizontal',
     length,
     className = '',
-    hoverNone = false,
-    children,
 }: {
     orientation?: Orientation;
     length: number;
     className?: string;
-    /** Hide the cursor blob over the ruler, e.g. when it shows its own marker. */
-    hoverNone?: boolean;
-    children?: ReactNode;
 }) {
     const horizontal = orientation === 'horizontal';
     const labels = Array.from(
-        { length: Math.floor(length / 100) + 1 },
-        (_, i) => i * 100
+        { length: Math.floor(length / 100) },
+        (_, i) => (i + 1) * 100
     );
 
     return (
         <div
             aria-hidden
-            data-hover-none={hoverNone || undefined}
             className={t({
-                layout: 'relative overflow-hidden select-none',
-                size: horizontal ? 'h-4 border-t' : 'w-4 border-l',
-                color: 'border-line text-line',
+                layout: 'overflow-hidden select-none',
+                size: horizontal ? 'h-4 border-b' : 'w-4 border-r',
+                color: 'border-faint/50 bg-bg text-faint/60',
                 custom: className,
             })}
             style={tickStyle(orientation)}
@@ -67,17 +61,20 @@ function Ruler({
             {labels.map((n) => (
                 <span
                     key={n}
-                    className="absolute font-mono text-2xs text-faint tabular-nums"
+                    className={t({
+                        layout: 'absolute',
+                        font: 'font-mono text-2xs text-faint tabular-nums',
+                        rotate: horizontal ? '' : 'origin-top-left -rotate-90',
+                    })}
                     style={
                         horizontal
-                            ? { left: n + 3, top: 3 }
-                            : { top: n + 3, left: 4 }
+                            ? { left: n + 3, top: 1 }
+                            : { top: n - 3, left: 1 }
                     }
                 >
                     {n}
                 </span>
             ))}
-            {children}
         </div>
     );
 }
